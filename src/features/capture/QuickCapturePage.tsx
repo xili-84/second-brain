@@ -6,6 +6,7 @@ import { ActionBar } from '../../components/ActionBar';
 import { Notice } from '../../components/Notice';
 import { TopBar } from '../../components/TopBar';
 import { useComposerFocus } from '../../components/useComposerFocus';
+import { useNewCapture } from './newCaptureContext';
 
 import { useAuth } from '../auth/authContext';
 import { loadPendingSharedImage, pendingSharedImages } from '../share-target/nativeShare';
@@ -255,6 +256,24 @@ export function QuickCapturePage() {
     setWarning(null);
     resetImageState();
   }
+
+  const startAnotherCaptureRef = useRef(startAnotherCapture);
+  startAnotherCaptureRef.current = startAnotherCapture;
+
+  const newCapture = useNewCapture();
+  // New capture links reuse this reset when /capture is already showing the saved state.
+  // An unsaved draft is left alone, same as clicking the link would previously have done.
+  useEffect(() => {
+    if (!newCapture) {
+      return;
+    }
+    newCapture.registerFreshCapture(() => {
+      if (hasSaved) {
+        startAnotherCaptureRef.current();
+      }
+    });
+    return () => newCapture.registerFreshCapture(null);
+  }, [hasSaved, newCapture]);
 
   /** The operation for the images or files on screen, reusing upload slots from an earlier attempt. */
   function operationForImages(

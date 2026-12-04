@@ -1,6 +1,6 @@
 import { Filter, ListChecks, Plus, RefreshCw, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 import { sections } from '../../app/navigation';
 import { EmptyState } from '../../components/EmptyState';
@@ -10,6 +10,7 @@ import { SkeletonRows } from '../../components/Skeleton';
 import { useAuth } from '../auth/authContext';
 import { usePendingDelete } from '../delete/pendingDeleteContext';
 import { captureStatusDetails, type CaptureStatus } from '../capture/captureLifecycle';
+import { NewCaptureLink } from '../capture/NewCaptureLink';
 import { CaptureSearchResults } from '../search/CaptureSearchResults';
 import { parseSearchTerms, SEARCH_RESULT_LIMIT } from '../search/searchCaptures';
 import { SearchField } from '../search/SearchField';
@@ -407,10 +408,10 @@ export function CaptureListPage({ status }: { status: CaptureStatus }) {
             <EmptyState
               action={
                 status === 'inbox' ? (
-                  <Link className="btn btn--primary" to="/capture">
+                  <NewCaptureLink className="btn btn--primary">
                     <Plus aria-hidden="true" className="icon" />
                     New capture
-                  </Link>
+                  </NewCaptureLink>
                 ) : undefined
               }
               icon={sections.find((section) => section.status === status)?.icon}

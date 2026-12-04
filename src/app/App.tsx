@@ -10,6 +10,7 @@ import { ProtectedRoute } from '../features/auth/ProtectedRoute';
 import { SignInPage } from '../features/auth/SignInPage';
 import { CaptureDetailPage } from '../features/capture/CaptureDetailPage';
 import { reconcileImageStorage } from '../features/capture/imageReconciliation';
+import { NewCaptureProvider } from '../features/capture/NewCaptureProvider';
 import { QuickCapturePage } from '../features/capture/QuickCapturePage';
 import { CaptureListPage, InboxPage } from '../features/inbox/InboxPage';
 import { DeleteSnackbarHost } from '../features/delete/DeleteSnackbar';
@@ -256,7 +257,9 @@ export function App({ client }: { client: SecondBrainClient }) {
       <AuthProvider client={client}>
         <PendingShareProvider>
           <PendingDeleteProvider>
-            <Shell />
+            <NewCaptureProvider>
+              <Shell />
+            </NewCaptureProvider>
           </PendingDeleteProvider>
         </PendingShareProvider>
       </AuthProvider>

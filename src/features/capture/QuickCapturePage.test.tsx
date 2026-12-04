@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SecondBrainClient } from '../../lib/supabase/client';
 import { AuthContext } from '../auth/authContext';
 import { PendingShareContext } from '../share-target/pendingShareContext';
+import { Masthead } from '../../app/Masthead';
+import { NewCaptureProvider } from './NewCaptureProvider';
 import { QuickCapturePage } from './QuickCapturePage';
 
 const session = {
@@ -150,5 +152,61 @@ describe('quick capture persistence', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Shared to Second Brain' })).toBeVisible();
     expect(screen.getByRole('status')).toHaveTextContent('Nothing has been saved yet.');
     expect(screen.getByRole('button', { name: 'Save to inbox' })).toBeEnabled();
+  });
+});
+
+function renderCaptureWithHeader(
+  client: SecondBrainClient,
+  clearPendingShare = vi.fn().mockResolvedValue(undefined),
+) {
+  return render(
+    <MemoryRouter initialEntries={['/capture']}>
+      <NewCaptureProvider>
+        <AuthContext.Provider value={{ client, error: null, isRestoring: false, session }}>
+          <PendingShareContext.Provider
+            value={{ clearPendingShare, error: null, pendingShare: null }}
+          >
+            <Masthead onAccount={() => undefined} />
+            <QuickCapturePage />
+          </PendingShareContext.Provider>
+        </AuthContext.Provider>
+      </NewCaptureProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe('starting another capture from the header', () => {
+  it('opens a fresh form from New capture after a save, the same as Capture another', async () => {
+    const { client } = createInsertClient(
+      Promise.resolve({ data: { id: 'capture-id' }, error: null }),
+    );
+    renderCaptureWithHeader(client);
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
+      target: { value: 'A thought to keep' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save to inbox' }));
+    expect(await screen.findByText('Capture saved to your inbox.')).toBeVisible();
+
+    fireEvent.click(screen.getByRole('link', { name: 'New capture' }));
+
+    expect(screen.queryByText('Capture saved to your inbox.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Capture another' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Save to inbox' })).toBeVisible();
+  });
+
+  it('leaves an unsaved draft in place when New capture is clicked again', () => {
+    const { client } = createInsertClient(
+      Promise.resolve({ data: { id: 'capture-id' }, error: null }),
+    );
+    renderCaptureWithHeader(client);
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
+      target: { value: 'Still writing this' },
+    });
+    fireEvent.click(screen.getByRole('link', { name: 'New capture' }));
+
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('Still writing this');
   });
 });

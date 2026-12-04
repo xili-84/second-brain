@@ -2,6 +2,7 @@ import { CircleUser, Plus } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { Wordmark } from '../components/Wordmark';
+import { NewCaptureLink } from '../features/capture/NewCaptureLink';
 import { activeSectionPath, isFocusedScreen, sections } from './navigation';
 
 const todayFormat = new Intl.DateTimeFormat(undefined, {
@@ -41,10 +42,10 @@ export function Masthead({ onAccount }: { onAccount: () => void }) {
         </nav>
 
         <div className="masthead__actions">
-          <Link className="btn btn--primary" to="/capture">
+          <NewCaptureLink className="btn btn--primary">
             <Plus aria-hidden="true" className="icon" />
             New capture
-          </Link>
+          </NewCaptureLink>
           <button
             aria-haspopup="dialog"
             className="icon-btn"
