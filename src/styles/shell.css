@@ -374,6 +374,11 @@ body.has-sheet {
   font: var(--text-meta);
 }
 
+.sheet__diagnostics .sheet__hint {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 .sheet__section--app .sheet__item {
   margin: var(--space-2) 0 0 calc(-1 * var(--space-2));
   width: calc(100% + 2 * var(--space-2));

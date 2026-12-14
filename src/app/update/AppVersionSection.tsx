@@ -1,5 +1,6 @@
 import { Download, RefreshCw } from 'lucide-react';
 
+import { InsetsDiagnostics } from '../layout/InsetsDiagnostics';
 import { checkForAppUpdate, startAppUpdate } from './appUpdate';
 import { useAppUpdate } from './useAppUpdate';
 
@@ -35,6 +36,7 @@ export function AppVersionSection() {
     <div className="sheet__section sheet__section--app">
       <p className="sheet__label">App</p>
       <p className="sheet__version">Second Brain {installedVersion ?? '—'}</p>
+      <InsetsDiagnostics />
       {line && (
         <p aria-live="polite" className="sheet__hint">
           {status === 'downloading' && progress !== null ? `${line} ${progress}%` : line}
