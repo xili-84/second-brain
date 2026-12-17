@@ -64,7 +64,6 @@
 }
 
 .article-body__text {
-  max-width: var(--reading-max);
   font: var(--text-body-lg);
   overflow-wrap: anywhere;
   white-space: pre-wrap;

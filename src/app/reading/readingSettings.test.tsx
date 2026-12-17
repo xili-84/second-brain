@@ -2,6 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import themeInitScript from '../../../public/theme-init.js?raw';
+import articleCss from '../../styles/article.css?raw';
+import formsCss from '../../styles/forms.css?raw';
+import tokensCss from '../../styles/tokens.css?raw';
 import { MoreSheet } from '../MoreSheet';
 import { ReadingSettings } from './ReadingSettings';
 import {
@@ -136,5 +139,16 @@ describe('Reading section', () => {
     expect(screen.getByText('Reading')).toBeVisible();
     expect(screen.getByRole('radio', { name: 'Extra large' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Narrow' })).toBeInTheDocument();
+  });
+});
+
+describe('reading column CSS', () => {
+  it('lets the composer title, note box and note text fill the column in every reading width', () => {
+    const css = [tokensCss, articleCss, formsCss].join('\n');
+
+    // A line-length cap made the title underline, the note box and the note text stop short of
+    // the column on desktop, which looked cut off on the right.
+    expect(css).not.toContain('reading-max');
+    expect(css).not.toMatch(/\d+ch\b/);
   });
 });

@@ -76,7 +76,6 @@
   --tabbar-h: 3.75rem;
   --action-bar-h: 4.75rem;
   --measure: 42rem; /* reading and list column */
-  --reading-max: none; /* max line length of note text; desktop only */
   --thumb: 4.75rem;
 
   /*
@@ -191,7 +190,8 @@
   :root {
     /*
      * Desktop default: headlines a little smaller than the 40px of 1.6.6, and a wider column.
-     * Note text keeps a comfortable line length (--reading-max) inside that column.
+     * The composer title, the note box and the note text fill the whole column, so their edges
+     * line up with the tabs, dividers and buttons.
      */
     --text-display: 700 min(calc(2.25rem * var(--type-scale)), 2.5rem) /
       calc(2.5rem * var(--type-scale) * var(--leading-scale)) var(--font-sans); /* 36/40 */
@@ -204,18 +204,15 @@
     --gutter: var(--space-8);
     --thumb: 6rem;
     --measure: 60rem; /* 960px column */
-    --reading-max: 72ch; /* about 72 characters of 18px text */
   }
 
   /* Reading width (Account > Reading). */
   :root[data-reading-width='narrow'] {
     --measure: 48rem; /* 768px */
-    --reading-max: none;
   }
 
   :root[data-reading-width='wide'] {
-    --measure: 84rem; /* 1344px, and note text uses all of it */
-    --reading-max: none;
+    --measure: 84rem; /* 1344px */
   }
 
   /*
@@ -228,7 +225,6 @@
     --text-headline: 700 calc(2.5rem * var(--type-scale)) /
       calc(2.875rem * var(--type-scale) * var(--leading-scale)) var(--font-sans); /* 40/46 */
     --measure: 42rem;
-    --reading-max: none;
   }
 }
 

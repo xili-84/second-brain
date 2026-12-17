@@ -86,7 +86,6 @@
 }
 
 .composer__body {
-  max-width: var(--reading-max);
   min-height: 14rem;
   padding: var(--space-4) 0;
   border-top: var(--rule-hair) solid var(--rule);
