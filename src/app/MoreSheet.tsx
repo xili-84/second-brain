@@ -2,6 +2,7 @@ import { LogOut, X } from 'lucide-react';
 
 import { Sheet } from '../components/Sheet';
 import { ThemeSwitch } from './ThemeSwitch';
+import { ReadingSettings } from './reading/ReadingSettings';
 import { AppVersionSection } from './update/AppVersionSection';
 
 type MoreSheetProps = {
@@ -20,6 +21,9 @@ export function MoreSheet({ email, onClose, onSignOut }: MoreSheetProps) {
       {email && <p className="sheet__text">Signed in as {email}</p>}
       <div className="sheet__section">
         <ThemeSwitch />
+      </div>
+      <div className="sheet__section">
+        <ReadingSettings />
       </div>
       <AppVersionSection />
       <button className="sheet__item sheet__item--danger" onClick={onSignOut} type="button">

@@ -87,7 +87,7 @@
 }
 
 .row__meta .kicker {
-  font-size: 0.6875rem;
+  font-size: var(--font-size-row-kicker);
 }
 
 .row__domain {

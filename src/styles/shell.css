@@ -460,3 +460,43 @@ body.has-sheet {
 .top-bar__title + .top-bar__spacer {
   display: none;
 }
+
+/* ---------- Reading settings (account sheet) ---------- */
+
+.reading__group {
+  margin-top: var(--space-3);
+}
+
+.reading__label {
+  margin: 0 0 var(--space-1);
+  color: var(--ink-2);
+  font: var(--text-small);
+}
+
+.reading .segmented {
+  margin: 0;
+}
+
+.reading .segmented__option {
+  padding: 0 var(--space-1);
+  text-align: center;
+}
+
+.reading .segmented:disabled {
+  opacity: 0.5;
+}
+
+.reading__reset {
+  margin-top: var(--space-3);
+}
+
+/* Reading width only changes wide screens. */
+.reading__desktop-only {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .reading__desktop-only {
+    display: block;
+  }
+}

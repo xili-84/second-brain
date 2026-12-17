@@ -11,10 +11,11 @@
   } catch (error) {
     theme = null;
   }
+  var root = document.documentElement;
+  applyReading(root);
   if (theme !== 'light' && theme !== 'dark') {
     return;
   }
-  var root = document.documentElement;
   root.setAttribute('data-theme', theme);
   var colour = theme === 'dark' ? '#0f0f10' : '#ffffff';
   var metas = document.querySelectorAll('meta[name="theme-color"]');
@@ -26,3 +27,32 @@
     scheme.setAttribute('content', theme);
   }
 })();
+
+/*
+ * Reading settings (Account > Reading): text size, reading width, line spacing and the Classic
+ * look. Same key and values as src/app/reading/readingSettings.ts. A default choice sets no
+ * attribute, so the default look is unchanged.
+ */
+function applyReading(root) {
+  var saved = null;
+  try {
+    saved = JSON.parse(window.localStorage.getItem('second-brain.reading') || 'null');
+  } catch (error) {
+    saved = null;
+  }
+  if (!saved || typeof saved !== 'object') {
+    return;
+  }
+  var choices = [
+    ['data-text-size', 'textSize', ['small', 'large', 'xlarge']],
+    ['data-reading-width', 'width', ['narrow', 'wide']],
+    ['data-line-spacing', 'lineSpacing', ['compact', 'relaxed']],
+    ['data-reading-look', 'look', ['classic']],
+  ];
+  for (var i = 0; i < choices.length; i += 1) {
+    var value = saved[choices[i][1]];
+    if (choices[i][2].indexOf(value) !== -1) {
+      root.setAttribute(choices[i][0], value);
+    }
+  }
+}
