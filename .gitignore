@@ -40,3 +40,7 @@ android/build/
 
 # Local copies of the live site made by scripts/deploy.sh
 deploy-backups/
+
+# Python bytecode from the brand scripts
+__pycache__/
+*.pyc
