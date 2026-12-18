@@ -23,6 +23,14 @@ export function isStandaloneHttpUrl(value: string) {
   }
 }
 
+/**
+ * The address to put in an href, or undefined when it is not an http(s) URL. Saving only accepts
+ * http(s) links, but a row written some other way must never become a javascript: or data: link.
+ */
+export function safeExternalHref(url: string | null | undefined): string | undefined {
+  return url && isStandaloneHttpUrl(url) ? url.trim() : undefined;
+}
+
 export function createEmptyDraft(): CaptureDraft {
   return {
     content: '',

@@ -1,5 +1,6 @@
 import { ExternalLink, Globe, RefreshCw } from 'lucide-react';
 
+import { safeExternalHref } from '../capture/captureDraft';
 import { domainOf } from '../inbox/listFormat';
 import { safeFavicon, type LinkPreviewFields } from './linkPreview';
 import type { RefreshState } from './useLinkPreview';
@@ -38,6 +39,7 @@ export function LinkPreviewCard({
 }: LinkPreviewCardProps) {
   const domain = domainOf(sourceUrl);
   const favicon = safeFavicon(fields.link_favicon);
+  const href = safeExternalHref(sourceUrl);
   const site = fields.link_site_name || domain || 'Open link';
   const message = refreshMessages[refreshState];
   const normalise = (text: string | null | undefined) => text?.trim().toLowerCase() ?? '';
@@ -51,7 +53,7 @@ export function LinkPreviewCard({
       {hasPreview ? (
         <a
           className={imageUrl ? 'preview-card preview-card--with-image' : 'preview-card'}
-          href={sourceUrl}
+          href={href}
           rel="noreferrer"
           target="_blank"
         >
@@ -85,7 +87,7 @@ export function LinkPreviewCard({
           <span className="visually-hidden">(opens in a new tab)</span>
         </a>
       ) : (
-        <a className="link-card" href={sourceUrl} rel="noreferrer" target="_blank">
+        <a className="link-card" href={href} rel="noreferrer" target="_blank">
           <span aria-hidden="true" className="link-card__icon">
             {favicon ? (
               <img alt="" height="20" src={favicon} width="20" />

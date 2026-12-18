@@ -167,10 +167,18 @@ export function CaptureDetailPage() {
   /** Attachment IDs whose link was already re-signed once after a load error. */
   const imageRefreshAttempted = useRef(new Set<string>());
 
+  /**
+   * Counts loads, so a slow response for a capture the user has already left (moving between
+   * captures reuses this page) cannot replace the capture that is on screen now.
+   */
+  const loadSequence = useRef(0);
+
   const loadCapture = useCallback(async () => {
     if (!captureId || !userId) {
       return;
     }
+    const sequence = ++loadSequence.current;
+    const isCurrent = () => sequence === loadSequence.current;
 
     setIsLoading(true);
     setSavedImageIds(new Set());
@@ -193,6 +201,10 @@ export function CaptureDetailPage() {
     );
     const data = loaded as CaptureRecord | null;
 
+    if (!isCurrent()) {
+      return;
+    }
+
     if (loadError || !data || !isSupportedKind(data.kind) || !isSupportedStatus(data.status)) {
       setCapture(null);
       setDraft(null);
@@ -213,6 +225,9 @@ export function CaptureDetailPage() {
           setImageError('This image capture is incomplete. You can delete it and try again.');
         } else {
           const urls = await signAll(client, record.attachments);
+          if (!isCurrent()) {
+            return;
+          }
           setImageUrls(urls);
           setImageError(Object.values(urls).some((url) => !url) ? IMAGE_LOAD_ERROR : null);
         }
@@ -224,6 +239,10 @@ export function CaptureDetailPage() {
 
   useEffect(() => {
     void loadCapture();
+    return () => {
+      // Leaving the page or switching capture: ignore whatever is still on its way.
+      loadSequence.current += 1;
+    };
   }, [loadCapture]);
 
   /** Signed links expire; re-sign an image once when the browser reports it failed to load. */
@@ -238,7 +257,11 @@ export function CaptureDetailPage() {
       }
 
       imageRefreshAttempted.current.add(attachmentId);
+      const sequence = loadSequence.current;
       const signedUrl = await createImageSignedUrl(client, attachment.storage_path);
+      if (sequence !== loadSequence.current) {
+        return;
+      }
       setImageUrls((current) => ({ ...current, [attachmentId]: signedUrl }));
       if (!signedUrl) {
         setImageError(IMAGE_LOAD_ERROR);
@@ -254,7 +277,11 @@ export function CaptureDetailPage() {
     }
     const missing = capture.attachments.filter((attachment) => !imageUrls[attachment.id]);
     setImageError(null);
+    const sequence = loadSequence.current;
     const urls = await signAll(client, missing);
+    if (sequence !== loadSequence.current) {
+      return;
+    }
     missing.forEach((attachment) => imageRefreshAttempted.current.delete(attachment.id));
     setImageUrls((current) => ({ ...current, ...urls }));
     if (Object.values(urls).some((url) => !url)) {

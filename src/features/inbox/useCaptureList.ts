@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { SecondBrainClient } from '../../lib/supabase/client';
 import type { CaptureStatus } from '../capture/captureLifecycle';
@@ -40,11 +40,14 @@ export function useCaptureList(
   userId: string | undefined,
 ) {
   const [state, setState] = useState<ListState>({ captures: [], error: false, isLoading: true });
+  /** Counts reloads so an older response that arrives late cannot overwrite a newer one. */
+  const reloadSequence = useRef(0);
 
   const reload = useCallback(async () => {
     if (!userId) {
       return;
     }
+    const sequence = ++reloadSequence.current;
 
     setState((current) => ({ ...current, error: false, isLoading: true }));
 
@@ -57,6 +60,10 @@ export function useCaptureList(
         .eq('status', status)
         .order('created_at', { ascending: false }),
     );
+
+    if (sequence !== reloadSequence.current) {
+      return;
+    }
 
     setState((current) =>
       error

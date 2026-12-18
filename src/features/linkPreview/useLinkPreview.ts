@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { SecondBrainClient } from '../../lib/supabase/client';
 import { SIGNED_URL_TTL_SECONDS } from '../capture/imageStorage';
@@ -61,10 +61,17 @@ export function useLinkPreview(client: SecondBrainClient, capture: PreviewCaptur
     });
   }, [captureId]);
 
+  const currentId = useRef(captureId);
+  currentId.current = captureId;
+
   const refresh = useCallback(async () => {
     if (!captureId || !isLink) return;
     setRefreshState('loading');
     const result = await requestLinkPreview(client, captureId);
+    if (currentId.current !== captureId) {
+      // The user opened another capture while the preview was being fetched.
+      return;
+    }
     if (result.ok) {
       setFields(result.preview);
       setVersion((current) => current + 1);
