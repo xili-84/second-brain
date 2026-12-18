@@ -259,21 +259,26 @@ export function QuickCapturePage() {
 
   const startAnotherCaptureRef = useRef(startAnotherCapture);
   startAnotherCaptureRef.current = startAnotherCapture;
+  const hasSavedRef = useRef(hasSaved);
+  hasSavedRef.current = hasSaved;
 
   const newCapture = useNewCapture();
   // New capture links reuse this reset when /capture is already showing the saved state.
   // An unsaved draft is left alone, same as clicking the link would previously have done.
+  // The handler is registered once and reads the latest state from refs: effects run after the
+  // saved screen is painted, so a handler that depended on `hasSaved` could still be the old one
+  // (which ignores the click) when "New capture" is clicked right after the save.
   useEffect(() => {
     if (!newCapture) {
       return;
     }
     newCapture.registerFreshCapture(() => {
-      if (hasSaved) {
+      if (hasSavedRef.current) {
         startAnotherCaptureRef.current();
       }
     });
     return () => newCapture.registerFreshCapture(null);
-  }, [hasSaved, newCapture]);
+  }, [newCapture]);
 
   /** The operation for the images or files on screen, reusing upload slots from an earlier attempt. */
   function operationForImages(

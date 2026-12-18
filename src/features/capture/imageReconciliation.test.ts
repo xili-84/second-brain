@@ -64,30 +64,40 @@ describe('image reconciliation safety', () => {
     expect(backend.removedPaths).toEqual([orphaned]);
   });
 
-  it('never deletes referenced images when there are more than 1,000 attachments', async () => {
-    const { attachments, objects } = imageFixture(2500);
-    const orphaned = `${userId}/capture-99999/stray.png`;
-    const backend = createFakeImageBackend(attachments, [
-      ...objects,
-      { created_at: old, path: orphaned },
-    ]);
+  // Pages through 2,500 rows several times; it takes ~2 s even on an idle machine, so the default
+  // 5 s limit failed now and then when the full suite ran under load.
+  it(
+    'never deletes referenced images when there are more than 1,000 attachments',
+    { timeout: 20_000 },
+    async () => {
+      const { attachments, objects } = imageFixture(2500);
+      const orphaned = `${userId}/capture-99999/stray.png`;
+      const backend = createFakeImageBackend(attachments, [
+        ...objects,
+        { created_at: old, path: orphaned },
+      ]);
 
-    const outcome = await reconcileImageStorage(backend.client, userId, { now: clock });
+      const outcome = await reconcileImageStorage(backend.client, userId, { now: clock });
 
-    expect(outcome.status).toBe('completed');
-    expect(backend.removedPaths).toEqual([orphaned]);
-  });
+      expect(outcome.status).toBe('completed');
+      expect(backend.removedPaths).toEqual([orphaned]);
+    },
+  );
 
-  it('keeps paging correctly when the server caps rows below the page size', async () => {
-    const { attachments, objects } = imageFixture(1500);
-    const backend = createFakeImageBackend(attachments, objects, { maxRows: 100 });
+  it(
+    'keeps paging correctly when the server caps rows below the page size',
+    { timeout: 20_000 },
+    async () => {
+      const { attachments, objects } = imageFixture(1500);
+      const backend = createFakeImageBackend(attachments, objects, { maxRows: 100 });
 
-    const outcome = await reconcileImageStorage(backend.client, userId, { now: clock });
+      const outcome = await reconcileImageStorage(backend.client, userId, { now: clock });
 
-    // Paging still completes because it follows the exact count rather than page length.
-    expect(outcome.status).toBe('completed');
-    expect(backend.removedPaths).toEqual([]);
-  });
+      // Paging still completes because it follows the exact count rather than page length.
+      expect(outcome.status).toBe('completed');
+      expect(backend.removedPaths).toEqual([]);
+    },
+  );
 
   it('skips without deleting when attachment metadata cannot be listed', async () => {
     const { objects } = imageFixture(3);

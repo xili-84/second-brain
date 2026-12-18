@@ -96,7 +96,8 @@ describe('capture search', () => {
     expect(rpc).not.toHaveBeenCalled();
 
     const results = await screen.findByRole('list', { name: 'Search results' });
-    expect(rpc).toHaveBeenCalledTimes(1);
+    // The list is painted before the passive effect that starts the request, so wait for it.
+    await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
     expect(rpc).toHaveBeenCalledWith('search_captures', { p_limit: 50, p_query: 'invoice' });
     expect(screen.getByTestId('location')).toHaveTextContent('/inbox?q=invoice');
     expect(await screen.findByText('2 results across all captures')).toBeVisible();
