@@ -500,3 +500,8 @@ body.has-sheet {
     display: block;
   }
 }
+
+/* Four text sizes must sit on one line, even on a 320px phone. */
+.reading .segmented__option {
+  white-space: nowrap;
+}

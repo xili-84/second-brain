@@ -1,7 +1,13 @@
 import type { LucideIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 
-export type SegmentedOption<T extends string> = { icon?: LucideIcon; label: string; value: T };
+export type SegmentedOption<T extends string> = {
+  /** Accessible name, when the visible label is abbreviated (for example "XL"). */
+  ariaLabel?: string;
+  icon?: LucideIcon;
+  label: string;
+  value: T;
+};
 
 type SegmentedControlProps<T extends string> = {
   disabled?: boolean;
@@ -38,7 +44,7 @@ export function SegmentedControl<T extends string>({
   return (
     <fieldset className="segmented" disabled={disabled}>
       <legend className="visually-hidden">{legend}</legend>
-      {options.map(({ icon: Icon, label, value: optionValue }) => {
+      {options.map(({ ariaLabel, icon: Icon, label, value: optionValue }) => {
         const classes = ['segmented__option'];
         if (optionValue === value) classes.push('segmented__option--checked');
         if (optionValue === focused) classes.push('segmented__option--focus');
@@ -46,6 +52,7 @@ export function SegmentedControl<T extends string>({
         return (
           <label className={classes.join(' ')} key={optionValue}>
             <input
+              aria-label={ariaLabel}
               checked={optionValue === value}
               className="segmented__input"
               name={name}

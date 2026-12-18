@@ -18,7 +18,7 @@ const sizeOptions: readonly SegmentedOption<TextSize>[] = [
   { label: 'Small', value: 'small' },
   { label: 'Default', value: 'default' },
   { label: 'Large', value: 'large' },
-  { label: 'Extra large', value: 'xlarge' },
+  { ariaLabel: 'Extra large', label: 'XL', value: 'xlarge' },
 ];
 const widthOptions: readonly SegmentedOption<ReadingWidth>[] = [
   { label: 'Narrow', value: 'narrow' },
