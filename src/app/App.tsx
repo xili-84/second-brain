@@ -17,6 +17,7 @@ import { DeleteSnackbarHost } from '../features/delete/DeleteSnackbar';
 import { PendingDeleteProvider } from '../features/delete/PendingDeleteProvider';
 import { PendingShareProvider } from '../features/share-target/PendingShareProvider';
 import type { SecondBrainClient } from '../lib/supabase/client';
+import { BackButtonProvider } from './BackButtonProvider';
 import { Masthead } from './Masthead';
 import { MoreSheet } from './MoreSheet';
 import { isFocusedScreen } from './navigation';
@@ -258,7 +259,9 @@ export function App({ client }: { client: SecondBrainClient }) {
         <PendingShareProvider>
           <PendingDeleteProvider>
             <NewCaptureProvider>
-              <Shell />
+              <BackButtonProvider>
+                <Shell />
+              </BackButtonProvider>
             </NewCaptureProvider>
           </PendingDeleteProvider>
         </PendingShareProvider>

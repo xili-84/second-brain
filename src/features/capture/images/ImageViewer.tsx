@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useBackHandler } from '../../../app/backButton';
 import { imageAlt } from './aspect';
 import type { GalleryImage } from './ImageGallery';
 import { useSwipe } from './useSwipe';
@@ -38,6 +39,11 @@ export function ImageViewer({
   const previous = () => index > 0 && onIndexChange(index - 1);
   const next = () => index < total - 1 && onIndexChange(index + 1);
   const swipe = useSwipe({ onDown: onClose, onNext: next, onPrevious: previous });
+
+  useBackHandler('overlay', () => {
+    handlers.current.onClose();
+    return true;
+  });
 
   useEffect(() => {
     const node = dialog.current;

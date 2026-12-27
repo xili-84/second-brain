@@ -2,6 +2,7 @@ import { Filter, ListChecks, Plus, RefreshCw, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { useBackHandler } from '../../app/backButton';
 import { sections } from '../../app/navigation';
 import { EmptyState } from '../../components/EmptyState';
 import { Notice } from '../../components/Notice';
@@ -194,6 +195,23 @@ export function CaptureListPage({ status }: { status: CaptureStatus }) {
       stopSelecting();
     }
   }, [isSearching, liveCaptures.length, list.isLoading, selection.isSelecting, stopSelecting]);
+
+  // Android Back priority: exit multi-select mode first, then clear an active search.
+  useBackHandler(
+    'mode',
+    () => {
+      if (isSelecting) {
+        stopSelecting();
+        return true;
+      }
+      if (isSearching || draft !== '') {
+        clear();
+        return true;
+      }
+      return false;
+    },
+    isSelecting || isSearching || draft !== '',
+  );
 
   async function toggleFavorite(capture: CaptureSummary) {
     const next = !capture.is_favorite;

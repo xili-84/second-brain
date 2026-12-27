@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useBackHandler } from '../app/backButton';
 import { useSheetDrag } from './useSheetDrag';
 
 const FOCUSABLE =
@@ -55,6 +56,14 @@ export function Sheet({
   const onCloseRef = useRef(onClose);
 
   useSheetDrag({ canDismiss, handle, layer, onDismiss: () => onCloseRef.current(), panel });
+
+  useBackHandler('overlay', () => {
+    if (canDismiss) {
+      onCloseRef.current();
+    }
+    // Always consume Back while a modal sheet is open, even when mid-action (canDismiss=false).
+    return true;
+  });
 
   useEffect(() => {
     onCloseRef.current = onClose;

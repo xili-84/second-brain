@@ -1,6 +1,7 @@
 import { Plus, X } from 'lucide-react';
 import { useId, useState, type KeyboardEvent } from 'react';
 
+import { useBackHandler } from '../../app/backButton';
 import { MAX_TAGS_PER_CAPTURE, normalizeTagName, suggestTags, tagKey, type Tag } from './tagNames';
 
 type TagEditorProps = {
@@ -26,6 +27,16 @@ export function TagEditor({ applied, disabled = false, library, onAdd, onRemove 
   const hintId = useId();
 
   const suggestions = isOpen ? suggestTags(library, applied, text) : [];
+
+  useBackHandler(
+    'overlay',
+    () => {
+      setIsOpen(false);
+      setActive(-1);
+      return true;
+    },
+    isOpen && suggestions.length > 0,
+  );
   const isFull = applied.length >= MAX_TAGS_PER_CAPTURE;
   const activeSuggestion = active >= 0 ? suggestions[active] : undefined;
 

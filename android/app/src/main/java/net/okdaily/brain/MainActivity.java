@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(AppUpdaterPlugin.class);
+        registerPlugin(BackButtonPlugin.class);
         registerPlugin(FileSaverPlugin.class);
         registerPlugin(ImageSaverPlugin.class);
         registerPlugin(InsetsInfoPlugin.class);
