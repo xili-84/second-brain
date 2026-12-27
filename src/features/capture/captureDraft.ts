@@ -2,6 +2,7 @@ export type CaptureKind = 'file' | 'image' | 'link' | 'note';
 
 export type CaptureDraft = {
   content: string;
+  firstComment: string;
   id: string;
   kind: CaptureKind;
   sourceUrl: string;
@@ -34,6 +35,7 @@ export function safeExternalHref(url: string | null | undefined): string | undef
 export function createEmptyDraft(): CaptureDraft {
   return {
     content: '',
+    firstComment: '',
     id: crypto.randomUUID(),
     kind: 'note',
     sourceUrl: '',
@@ -47,6 +49,7 @@ export function createDraftFromShare(title: string, text: string): CaptureDraft 
   if (isStandaloneHttpUrl(trimmedText)) {
     return {
       content: '',
+      firstComment: '',
       id: crypto.randomUUID(),
       kind: 'link',
       sourceUrl: trimmedText,
@@ -56,6 +59,7 @@ export function createDraftFromShare(title: string, text: string): CaptureDraft 
 
   return {
     content: trimmedText,
+    firstComment: '',
     id: crypto.randomUUID(),
     kind: 'note',
     sourceUrl: '',

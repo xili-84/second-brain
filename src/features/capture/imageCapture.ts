@@ -608,6 +608,19 @@ export async function saveImageCapture(
 
   let warning: string | null = null;
 
+  const firstComment = draft.firstComment.trim();
+  if (firstComment) {
+    const { error: commentError } = await client
+      .from('captures')
+      .update({ first_comment: firstComment })
+      .eq('id', operation.captureId)
+      .eq('user_id', operation.userId);
+    if (commentError) {
+      warning =
+        'The image was saved, but the first comment could not be saved. Add it from the capture page.';
+    }
+  }
+
   if (rest.length > 0) {
     const baseTime = await readCoverTime(client, operation);
     const rows = attachmentRows(operation.userId, operation.captureId, rest, baseTime);

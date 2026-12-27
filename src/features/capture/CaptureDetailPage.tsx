@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 
+import { useBackButton, useBackHandler } from '../../app/backButton';
 import { sections, type SectionState } from '../../app/navigation';
 import { ActionBar } from '../../components/ActionBar';
 import { EmptyState } from '../../components/EmptyState';
@@ -26,6 +27,7 @@ import {
   type CaptureStatus,
 } from './captureLifecycle';
 import { validateCaptureDraft, type CaptureDraft, type CaptureKind } from './captureDraft';
+import { copyTextToClipboard } from './clipboard';
 import { applyImageEdits, hasImageChanges, type EditedImage } from './imageEdits';
 import {
   ATTACHMENT_COLUMNS,
@@ -40,6 +42,7 @@ import { ArticleHeader } from './detail/ArticleHeader';
 import { CaptureBody } from './detail/CaptureBody';
 import { CaptureEditForm } from './detail/CaptureEditForm';
 import { DeleteSheet } from './detail/DeleteSheet';
+import { FirstCommentCard } from './detail/FirstCommentCard';
 import { ImageGallery, type GalleryImage, type ImageSize } from './images/ImageGallery';
 import { ImageTray } from './images/ImageTray';
 import { ImageViewer } from './images/ImageViewer';
@@ -60,6 +63,7 @@ type CaptureRecord = LinkPreviewFields & {
   capture_tags?: EmbeddedCaptureTags;
   content: string | null;
   created_at: string;
+  first_comment?: string | null;
   id: string;
   is_favorite?: boolean;
   kind: string;
@@ -101,41 +105,12 @@ function isSupportedStatus(status: string): status is CaptureStatus {
 function toDraft(capture: CaptureRecord): CaptureDraft {
   return {
     content: capture.content ?? '',
+    firstComment: capture.first_comment ?? '',
     id: capture.id,
     kind: capture.kind as CaptureKind,
     sourceUrl: capture.source_url ?? '',
     title: capture.title ?? '',
   };
-}
-
-async function copyTextToClipboard(text: string) {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Some Android WebViews expose the Clipboard API but reject writes. Fall through to the
-      // synchronous command while the user-initiated copy action is still being handled.
-    }
-  }
-
-  const copySource = document.createElement('textarea');
-  copySource.value = text;
-  copySource.readOnly = true;
-  copySource.style.position = 'fixed';
-  copySource.style.inset = '0 auto auto -9999px';
-  copySource.style.opacity = '0';
-  document.body.append(copySource);
-  copySource.focus({ preventScroll: true });
-  copySource.select();
-
-  try {
-    return document.execCommand?.('copy') === true;
-  } catch {
-    return false;
-  } finally {
-    copySource.remove();
-  }
 }
 
 export function CaptureDetailPage() {
@@ -193,7 +168,7 @@ export function CaptureDetailPage() {
       client
         .from('captures')
         .select(
-          `id, kind, status, title, content, source_url, created_at, updated_at, is_favorite, attachments(${ATTACHMENT_COLUMNS}), capture_tags(tags(id, name))${previewColumns}`,
+          `id, kind, status, title, content, first_comment, source_url, created_at, updated_at, is_favorite, attachments(${ATTACHMENT_COLUMNS}), capture_tags(tags(id, name))${previewColumns}`,
         )
         .eq('id', captureId)
         .eq('user_id', userId)
@@ -391,6 +366,7 @@ export function CaptureDetailPage() {
         draft.kind === 'note' || draft.kind === 'image' || draft.kind === 'file'
           ? draft.content.trim() || null
           : null,
+      first_comment: draft.firstComment.trim() || null,
       source_url: draft.kind === 'link' ? draft.sourceUrl.trim() : null,
       title: draft.title.trim() || null,
     };
@@ -400,7 +376,7 @@ export function CaptureDetailPage() {
       .eq('id', capture.id)
       .eq('user_id', session.user.id)
       .select(
-        `id, kind, status, title, content, source_url, created_at, updated_at, attachments(${ATTACHMENT_COLUMNS})`,
+        `id, kind, status, title, content, first_comment, source_url, created_at, updated_at, attachments(${ATTACHMENT_COLUMNS})`,
       )
       .single();
 
@@ -656,6 +632,29 @@ export function CaptureDetailPage() {
     to: back.path,
   };
 
+  const backButton = useBackButton();
+
+  useBackHandler(
+    'mode',
+    () => {
+      if (pendingAction === null && !drafts.isValidating) {
+        cancelEditing();
+      }
+      // Consume Back while editing (even during save) so it never leaves the page unexpectedly.
+      return true;
+    },
+    isEditing,
+  );
+
+  useBackHandler('route', () => {
+    if (backButton?.canGoBack()) {
+      navigate(-1);
+    } else {
+      navigate(backLink.to, { replace: true });
+    }
+    return true;
+  });
+
   if (isLoading) {
     return (
       <section aria-busy="true" aria-label="Loading capture" className="page">
@@ -879,6 +878,10 @@ export function CaptureDetailPage() {
             }}
             sourceUrl={capture.source_url}
           />
+
+          {capture.first_comment?.trim() && (
+            <FirstCommentCard firstComment={capture.first_comment} onError={setError} />
+          )}
 
           <ActionBar label="Organize">
             {capture.status !== 'archived' && (

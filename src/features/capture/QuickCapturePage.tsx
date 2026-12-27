@@ -6,6 +6,7 @@ import { ActionBar } from '../../components/ActionBar';
 import { Notice } from '../../components/Notice';
 import { TopBar } from '../../components/TopBar';
 import { useComposerFocus } from '../../components/useComposerFocus';
+import { useBackHandler } from '../../app/backButton';
 import { useNewCapture } from './newCaptureContext';
 
 import { useAuth } from '../auth/authContext';
@@ -372,6 +373,7 @@ export function QuickCapturePage() {
         .from('captures')
         .insert({
           content: draft.kind === 'note' ? draft.content.trim() || null : null,
+          first_comment: draft.firstComment.trim() || null,
           id: draft.id,
           kind: draft.kind,
           source_url: draft.kind === 'link' ? draft.sourceUrl.trim() : null,
@@ -426,6 +428,9 @@ export function QuickCapturePage() {
     autoFocus: !pendingShare,
     enabled: draft.kind === 'note' && !hasSaved,
   });
+
+  // Do not exit mid-save; otherwise Back falls through to the provider (previous screen or /inbox).
+  useBackHandler('mode', () => true, isSubmitting);
 
   const isValidatingImage = drafts.isValidating || isLoadingShare;
   const isBusy = isSubmitting || isValidatingImage;
@@ -571,6 +576,18 @@ export function QuickCapturePage() {
               />
             </>
           )}
+
+          <label className="composer__comment">
+            <span className="composer__comment-label">First comment (optional)</span>
+            <textarea
+              className="composer__comment-input"
+              disabled={isSubmitting}
+              onChange={(event) => updateDraft({ firstComment: event.target.value })}
+              placeholder="Text and link for the first comment…"
+              rows={3}
+              value={draft.firstComment}
+            />
+          </label>
 
           <div className="composer__tags">
             <TagEditor

@@ -127,6 +127,7 @@ describe('saveFileCapture', () => {
     );
     expect(capturesInsert).toHaveBeenCalledWith({
       content: 'why',
+      first_comment: null,
       id: op.captureId,
       kind: 'file',
       source_url: null,

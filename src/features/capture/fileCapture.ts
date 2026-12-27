@@ -58,7 +58,7 @@ async function captureExists(client: SecondBrainClient, userId: string, captureI
 export async function saveFileCapture(
   client: SecondBrainClient,
   operation: ImageCaptureOperation,
-  draft: Pick<CaptureDraft, 'content' | 'title'>,
+  draft: Pick<CaptureDraft, 'content' | 'title'> & { firstComment?: string },
   {
     concurrency,
     onItem,
@@ -109,9 +109,11 @@ export async function saveFileCapture(
   }
 
   const content = draft.content.trim();
+  const firstComment = (draft.firstComment ?? '').trim();
   const title = draft.title.trim();
   const { error: insertError } = await client.from('captures').insert({
     content: content || null,
+    first_comment: firstComment || null,
     id: captureId,
     kind: 'file',
     source_url: null,

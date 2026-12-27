@@ -68,6 +68,18 @@ export function CaptureEditForm({
         </label>
       )}
 
+      <label className="composer__comment">
+        <span className="composer__comment-label">First comment (optional)</span>
+        <textarea
+          className="composer__comment-input"
+          disabled={isBusy}
+          onChange={(event) => onChange({ firstComment: event.target.value })}
+          placeholder="Text and link for the first comment…"
+          rows={3}
+          value={draft.firstComment}
+        />
+      </label>
+
       <ActionBar label="Edit actions">
         <button
           className="btn btn--ghost btn--lg"

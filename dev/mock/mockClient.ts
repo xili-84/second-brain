@@ -32,6 +32,8 @@ const captures: Row[] = [
     title: 'Article idea: why small newsrooms should own their audience',
     content:
       'Hook: every platform change wipes out 30% of referral traffic.\n\nAngle — newsletters + PWA + push. Interview 2–3 local editors. Compare okdaily numbers before/after the Facebook drop.\n\nNeed: data from Reuters Digital News Report 2026, quote from a small publisher, one chart.',
+    first_comment:
+      'Read the full story and numbers here 👇\nhttps://okdaily.net/newsrooms-own-your-audience/',
     source_url: null,
     created_at: hoursAgo(2),
   },
@@ -152,6 +154,7 @@ const captures: Row[] = [
     status: 'inbox',
     title: 'Launch post: story + feed image',
     content: 'Story goes up at 9:00, feed post at 12:00. Same headline on both.',
+    first_comment: 'Full breakdown on okdaily: https://okdaily.net/small-newsrooms-big-reach',
     source_url: null,
     created_at: hoursAgo(1),
     images: [

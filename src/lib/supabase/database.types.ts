@@ -88,6 +88,7 @@ export type Database = {
           archived_at: string | null;
           content: string | null;
           created_at: string;
+          first_comment: string | null;
           id: string;
           is_favorite: boolean;
           kind: string;
@@ -108,6 +109,7 @@ export type Database = {
           archived_at?: string | null;
           content?: string | null;
           created_at?: string;
+          first_comment?: string | null;
           id?: string;
           is_favorite?: boolean;
           kind: string;
@@ -128,6 +130,7 @@ export type Database = {
           archived_at?: string | null;
           content?: string | null;
           created_at?: string;
+          first_comment?: string | null;
           id?: string;
           is_favorite?: boolean;
           kind?: string;

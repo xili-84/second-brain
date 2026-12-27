@@ -511,6 +511,7 @@ describe('capture detail', () => {
     expect(note).toHaveValue('Unsaved but retained');
     expect(updateCall).toHaveBeenCalledWith({
       content: 'Unsaved but retained',
+      first_comment: null,
       source_url: null,
       title: 'A useful thought',
     });

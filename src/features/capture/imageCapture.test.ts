@@ -17,6 +17,7 @@ const userId = '8cfd9d8f-dde8-4ec3-b7d8-2fcb4241240d';
 const captureId = '88aa03fb-b4de-409a-b01b-5c79dbca2fb9';
 const draft: CaptureDraft = {
   content: 'Receipt from today',
+  firstComment: '',
   id: 'unused-for-image',
   kind: 'image',
   sourceUrl: '',
